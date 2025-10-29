@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diesel & Expenditure Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        }
+        .card {
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .login-container {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        .form-input:focus {
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Login Page -->
+    <div id="loginPage" class="min-h-screen flex items-center justify-center p-4">
+        <div class="login-container bg-white rounded-lg shadow-lg overflow-hidden">
+            <div class="gradient-bg p-6 text-center">
+                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/ba0a62fe-f301-47be-b571-6b2658edcced.png" alt="Company logo with initials DT in white on blue background" class="w-20 h-20 mx-auto mb-4 rounded-full bg-white p-2">
+                <h1 class="text-2xl font-bold text-white">Diesel Tracker</h1>
+                <p class="text-blue-100 mt-1">Manage diesel & expenses efficiently</p>
+            </div>
+            <form id="loginForm" class="p-6 space-y-4">
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" id="email" value="diesel@tracker.com" required class="form-input w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="password" value="diesel123" required class="form-input w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500">
+                </div>
+                <button type="submit" class="w-full gradient-bg text-white py-2 px-4 rounded-md hover:bg-blue-600 transition duration-200">Login</button>
+                <div class="text-sm text-center text-gray-600 mt-2">
+                    <a href="#" class="text-blue-600 hover:underline">Forgot password?</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboardPage" class="hidden p-4 max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800">Dashboard</h1>
+                <p id="currentDate" class="text-gray-500 text-sm"></p>
+            </div>
+            <button id="logoutBtn" class="flex items-center text-red-500 hover:text-red-700">
+                <i class="fas fa-sign-out-alt mr-2"></i> Logout
+            </button>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="space-y-8">
+            <!-- Summary Cards -->
+            <div class="dashboard-grid">
+                <div class="card bg-white rounded-lg shadow p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="font-semibold text-gray-700">Monthly Diesel</h2>
+                        <i class="fas fa-gas-pump text-blue-500 text-xl"></i>
+                    </div>
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <p class="text-gray-500 text-sm">Total Liters</p>
+                            <p id="totalLiters" class="text-2xl font-bold">0 L</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 text-sm">Total Amount</p>
+                            <p id="totalDieselAmount" class="text-2xl font-bold">₹0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card bg-white rounded-lg shadow p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="font-semibold text-gray-700">Monthly Expenditure</h2>
+                        <i class="fas fa-money-bill-wave text-green-500 text-xl"></i>
+                    </div>
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <p class="text-gray-500 text-sm">Total Expenses</p>
+                            <p id="totalExpenses" class="text-2xl font-bold">₹0</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 text-sm">This Month</p>
+                            <p id="currentMonth" class="text-lg font-medium">July 2023</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card bg-white rounded-lg shadow p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="font-semibold text-gray-700">Quick Actions</h2>
+                        <i class="fas fa-bolt text-yellow-500 text-xl"></i>
+                    </div>
+                    <div class="space-y-3">
+                        <button id="addDieselBtn" class="w-full gradient-bg text-white py-2 px-4 rounded-md hover:bg-blue-600 transition duration-200 flex items-center justify-center">
+                            <i class="fas fa-gas-pump mr-2"></i> Add Diesel
+                        </button>
+                        <button id="addExpenseBtn" class="w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 transition duration-200 flex items-center justify-center">
+                            <i class="fas fa-money-bill-wave mr-2"></i> Add Expense
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs for Navigation -->
+            <div class="bg-white rounded-lg shadow overflow-hidden">
+                <div class="border-b border-gray-200">
+                    <nav class="flex -mb-px">
+                        <button id="dieselTabBtn" class="py-4 px-6 text-center border-b-2 font-medium text-sm border-blue-500 text-blue-600">
+                            Diesel Records
+                        </button>
+                        <button id="expenseTabBtn" class="py-4 px-6 text-center border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                            Expenditure Records
+                        </button>
+                        <button id="reportsTabBtn" class="py-4 px-6 text-center border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                            Reports
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Diesel Records Tab Content -->
+                <div id="dieselTab" class="p-4">
+                    <div class="mb-4 flex flex-wrap justify-between items-center">
+                        <div class="mb-2 sm:mb-0">
+                            <h3 class="text-lg font-medium">Diesel Records</h3>
+                        </div>
+                        <div class="flex space-x-2">
+                            <div class="relative">
+                                <select id="dieselMonthFilter" class="appearance-none bg-white border border-gray-300 rounded-md pl-3 pr-8 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                    <option value="all">All Months</option>
+                                    <option value="1">January</option>
+                                    <option value="2">February</option>
+                                    <option value="3">March</option>
+                                    <option value="4">April</option>
+                                    <option value="5">May</option>
+                                    <option value="6">June</option>
+                                    <option value="7">July</option>
+                                    <option value="8">August</option>
+                                    <option value="9">September</option>
+                                    <option value="10">October</option>
+                                    <option value="11">November</option>
+                                    <option value="12">December</option>
+                                </select>
+                                <i class="fas fa-chevron-down absolute right-3 top-3 text-gray-400"></i>
+                            </div>
+                            <div class="relative">
+                                <select id="dieselYearFilter" class="appearance-none bg-white border border-gray-300 rounded-md pl-3 pr-8 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                    <option value="2023">2023</option>
+                                    <option value="2022">2022</option>
+                                    <option value="2021">2021</option>
+                                </select>
+                                <i class="fas fa-chevron-down absolute right-3 top-3 text-gray-400"></i>
+                            </div>
+                            <button id="searchDieselBtn" class="gradient-bg text-white px-4 py-2 rounded-md hover:bg-blue-600 transition duration-200">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Vehicle</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity (L)</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price/L</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Remarks</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dieselTableBody" class="bg-white divide-y divide-gray-200">
+                                <!-- Diesel records will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="dieselEmptyState" class="text-center py-10">
+                        <i class="fas fa-gas-pump text-gray-300 text-5xl mb-3"></i>
+                        <h4 class="text-gray-500 font-medium">No diesel records found</h4>
+                        <p class="text-gray-400 mt-1">Add your first diesel record by clicking "Add Diesel"</p>
+                    </div>
+                </div>
+
+                <!-- Expense Records Tab Content -->
+                <div id="expenseTab" class="p-4 hidden">
+                    <div class="mb-4 flex flex-wrap justify-between items-center">
+                        <div class="mb-2 sm:mb-0">
+                            <h3 class="text-lg font-medium">Expenditure Records</h3>
+                        </div>
+                        <div class="flex space-x-2">
+                            <div class="relative">
+                                <select id="expenseMonthFilter" class="appearance-none bg-white border border-gray-300 rounded-md pl-3 pr-8 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                    <option value="all">All Months</option>
+                                    <option value="1">January</option>
+                                    <option value="2">February</option>
+                                    <option value="3">March</option>
+                                    <option value="4">April</option>
+                                    <option value="5">May</option>
+                                    <option value="6">June</option>
+                                    <option value="7">July</option>
+                                    <option value="8">August</option>
+                                    <option value="9">September</option>
+                                    <option value="10">October</option>
+                                    <option value="11">November</option>
+                                    <option value="12">December</option>
+                                </select>
+                                <i class="fas fa-chevron-down absolute right-3 top-3 text-gray-400"></i>
+                            </div>
+                            <div class="relative">
+                                <select id="expenseYearFilter" class="appearance-none bg-white border border-gray-300 rounded-md pl-3 pr-8 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                    <option value="2023">2023</option>
+                                    <option value="2022">2022</option>
+                                    <option value="2021">2021</option>
+                                </select>
+                                <i class="fas fa-chevron-down absolute right-3 top-3 text-gray-400"></i>
+                            </div>
+                            <button id="searchExpenseBtn" class="gradient-bg text-white px-4 py-2 rounded-md hover:bg-blue-600 transition duration-200">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Particulars</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Payment Type</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expenseTableBody" class="bg-white divide-y divide-gray-200">
+                                <!-- Expense records will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="expenseEmptyState" class="text-center py-10">
+                        <i class="fas fa-money-bill-wave text-gray-300 text-5xl mb-3"></i>
+                        <h4 class="text-gray-500 font-medium">No expense records found</h4>
+                        <p class="text-gray-400 mt-1">Add your first expense record by clicking "Add Expense"</p>
+                    </div>
+                </div>
+
+                <!-- Reports Tab Content -->
+                <div id="reportsTab" class="p-4 hidden">
+                    <div class="mb-4">
+                        <h3 class="text-lg font-medium">Reports</h3>
+                    </div>
+                    <div class="dashboard-grid">
+                        <div class="card bg-white rounded-lg shadow p-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <h2 class="font-semibold text-gray-700">Monthly Diesel Consumption</h2>
+                                <i class="fas fa-chart-line text-blue-500 text-xl"></i>
+                            </div>
+                            <div class="h-64">
+                                <canvas id="dieselChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="card bg-white rounded-lg shadow p-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <h2 class="font-semibold text-gray-700">Expense Categories</h2>
+                                <i class="fas fa-chart-pie text-green-500 text-xl"></i>
+                            </div>
+                            <div class="h-64">
+                                <canvas id="expenseChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-end space-x-3">
+                        <button class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-200 flex items-center">
+                            <i class="fas fa-file-excel mr-2"></i> Export to Excel
+                        </button>
+                        <button class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition duration-200 flex items-center">
+                            <i class="fas fa-file-pdf mr-2"></i> Export to PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Diesel Modal -->
+    <div id="dieselModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+            <div class="gradient-bg p-4 rounded-t-lg">
+                <h3 class="text-lg font-semibold text-white">Add Diesel Record</h3>
+            </div>
+            <form id="dieselForm" class="p-6 space-y-4">
+                <div>
+                    <label for="dieselDate" class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                    <input type="date" id="dieselDate" required class="form-input w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="vehicleName" class="block text-sm font-medium text-gray-700 mb-1">Vehicle/Machine Name</label>
+                    <input type="text" id="vehicleName" required class="form-input w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="dieselQuantity" class="block text-sm font-medium text-gray-700 mb-1">Quantity (litres)</label>
+                    <input type="number" step="0.01" id="dieselQuantity" required class="form-input w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="pricePerLitre" class="block text-sm font-medium text-gray-700 mb-1">Price per Litre (₹)</label>
+                    <input type="number" step="0.01" id="pricePerLitre" required class="form-input w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="dieselRemarks" class="block text-sm font-medium text-gray-700 mb-1">Remarks (Optional)</label>
+                    <textarea id="dieselRemarks" rows="2" class="form-input w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"></textarea>
+                </div>
+                <div class="flex space-x-3 pt-2">
+                    <button type="button" id="cancelDieselBtn" class="flex-1 bg-gray-200 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-300 transition duration-200">Cancel</button>
+                    <button type="submit" class="flex-1 gradient-bg text-white py-2 px-4 rounded-md hover:bg-blue-600 transition duration-200">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Expense Modal -->
+    <div id="expenseModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+            <div class="gradient-bg p-4 rounded-t-lg">
+                <h3 class="text-lg font-semibold text-white">Add Expense Record</h3>
+            </div>
+            <form id="expenseForm" class="p-6 space-y-4">
+                <div>
+                    <label for="expenseDate" class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                    <input type="date" id="expenseDate" required class="form-input w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="expenseParticulars" class="block text-sm font-medium text-gray-700 mb-1">Particulars</label>
+                    <input type="text" id="expenseParticulars" required class="form-input w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500" placeholder="e.g. Salary, Parts, Repairs">
+                </div>
+                <div>
+                    <label for="expenseAmount" class="block text-sm font-medium text-gray-700 mb-1">Amount (₹)</label>
+                    <input type="number" step="0.01" id="expenseAmount" required class="form-input w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="paymentType" class="block text-sm font-medium text-gray-700 mb-1">Payment Type</label>
+                    <select id="paymentType" required class="form-input w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        <option value="">Select</option>
+                        <option value="Cash">Cash</option>
+                        <option value="Online">Online</option>
+                        <option value="Cheque">Cheque</option>
+                    </select>
+                </div>
+                <div class="flex space-x-3 pt-2">
+                    <button type="button" id="cancelExpenseBtn" class="flex-1 bg-gray-200 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-300 transition duration-200">Cancel</button>
+                    <button type="submit" class="flex-1 bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 transition duration-200">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+            <div class="p-6 text-center">
+                <i class="fas fa-exclamation-triangle text-yellow-500 text-4xl mb-4"></i>
+                <h3 id="confirmMessage" class="text-lg font-semibold text-gray-800 mb-2"></h3>
+                <p id="confirmDetails" class="text-gray-600 mb-6"></p>
+                <div class="flex space-x-3 justify-center">
+                    <button id="confirmCancel" class="bg-gray-300 text-gray-700 px-5 py-2 rounded-md hover:bg-gray-400 transition duration-200">
+                        Cancel
+                    </button>
+                    <button id="confirmDelete" class="bg-red-600 text-white px-5 py-2 rounded-md hover:bg-red-700 transition duration-200">
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Notification -->
+    <div id="successNotification" class="fixed top-4 right-4 bg-green-500 text-white px-4 py-2 rounded-md shadow-lg z-50 hidden flex items-center">
+        <i class="fas fa-check-circle mr-2"></i>
+        <span id="successMessage">Operation completed successfully</span>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Local storage keys
+        const STORAGE_KEYS = {
+            USERS: 'dieselTrackerUsers',
+            CURRENT_USER: 'dieselTrackerCurrentUser',
+            DIESEL_RECORDS: 'dieselTrackerDieselRecords',
+            EXPENSE_RECORDS: 'dieselTrackerExpenseRecords'
+        };
+
+        // Initialize sample data if not exists
+        function initializeData() {
+            if (!localStorage.getItem(STORAGE_KEYS.USERS)) {
+                const users = [
+                    { email: 'diesel@tracker.com', password: 'diesel123' }
+                ];
+                localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+            }
+
+            if (!localStorage.getItem(STORAGE_KEYS.DIESEL_RECORDS)) {
+                const dieselRecords = [
+                    {
+                        id: '1',
+                        userId: 'diesel@tracker.com',
+                        date: '2023-07-15',
+                        vehicleName: 'Truck 01',
+                        quantity: 50,
+                        pricePerLitre: 85.65,
+                        remarks: 'Monthly fillup'
+                    },
+                    {
+                        id: '2',
+                        userId: 'admin@example.com',
+                        date: '2023-07-20',
+                        vehicleName: 'Excavator',
+                        quantity: 30,
+                        pricePerLitre: 85.65,
+                        remarks: 'Construction site'
+                    }
+                ];
+                localStorage.setItem(STORAGE_KEYS.DIESEL_RECORDS, JSON.stringify(dieselRecords));
+            }
+
+            if (!localStorage.getItem(STORAGE_KEYS.EXPENSE_RECORDS)) {
+                const expenseRecords = [
+                    {
+                        id: '1',
+                        userId: 'admin@example.com',
+                        date: '2023-07-10',
+                        particulars: 'Truck maintenance',
+                        amount: 2450,
+                        paymentType: 'Online'
+                    },
+                    {
+                        id: '2',
+                        userId: 'admin@example.com',
+                        date: '2023-07-18',
+                        particulars: 'Office supplies',
+                        amount: 1200,
+                        paymentType: 'Cash'
+                    }
+                ];
+                localStorage.setItem(STORAGE_KEYS.EXPENSE_RECORDS, JSON.stringify(expenseRecords));
+            }
+        }
+
+        // DOM Elements
+        const loginPage = document.getElementById('loginPage');
+        const dashboardPage = document.getElementById('dashboardPage');
+        const loginForm = document.getElementById('loginForm');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const dieselTabBtn = document.getElementById('dieselTabBtn');
+        const expenseTabBtn = document.getElementById('expenseTabBtn');
+        const reportsTabBtn = document.getElementById('reportsTabBtn');
+        const dieselTab = document.getElementById('dieselTab');
+        const expenseTab = document.getElementById('expenseTab');
+        const reportsTab = document.getElementById('reportsTab');
+        const dieselModal = document.getElementById('dieselModal');
+        const expenseModal = document.getElementById('expenseModal');
+        const confirmModal = document.getElementById('confirmModal');
+        const successNotification = document.getElementById('successNotification');
+        const currentDate = document.getElementById('currentDate');
+        const totalLiters = document.getElementById('totalLiters');
+        const totalDieselAmount = document.getElementById('totalDieselAmount');
+        const totalExpenses = document.getElementById('totalExpenses');
+        const currentMonth = document.getElementById('currentMonth');
+        const dieselTableBody = document.getElementById('dieselTableBody');
+        const expenseTableBody = document.getElementById('expenseTableBody');
+        const dieselEmptyState = document.getElementById('dieselEmptyState');
+        const expenseEmptyState = document.getElementById('expenseEmptyState');
+
+        // Initialize the app
+        function init() {
+            initializeData();
+            updateCurrentDate();
+            checkLoggedInUser();
+            setupEventListeners();
+        }
+
+        // Update current date display
+        function updateCurrentDate() {
+            const today = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            currentDate.textContent = today.toLocaleDateString(undefined, options);
+           
+            const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            currentMonth.textContent = `${monthNames[today.getMonth()]} ${today.getFullYear()}`;
+        }
+
+        // Check if user is logged in
+        function checkLoggedInUser() {
+            const currentUser = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+            if (currentUser) {
+                loginPage.classList.add('hidden');
+                dashboardPage.classList.remove('hidden');
+                loadDashboard();
+            } else {
+                loginPage.classList.remove('hidden');
+                dashboardPage.classList.add('hidden');
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Login form
+            loginForm.addEventListener('submit', handleLogin);
+
+            // Logout button
+            logoutBtn.addEventListener('click', handleLogout);
+
+            // Dashboard buttons
+            document.getElementById('addDieselBtn').addEventListener('click', () => {
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('dieselDate').value = today;
+                document.getElementById('dieselDate').setAttribute('max', today);
+                document.getElementById('expenseDate').value = today;
+                document.getElementById('expenseDate').setAttribute('max', today);
+                dieselModal.classList.remove('hidden');
+            });
+
+            document.getElementById('addExpenseBtn').addEventListener('click', () => {
+                expenseModal.classList.remove('hidden');
+            });
+
+            // Tab buttons
+            dieselTabBtn.addEventListener('click', () => {
+                dieselTabBtn.classList.add('border-blue-500', 'text-blue-600');
+                dieselTabBtn.classList.remove('border-transparent', 'text-gray-500');
+                expenseTabBtn.classList.add('border-transparent', 'text-gray-500');
+                expenseTabBtn.classList.remove('border-blue-500', 'text-blue-600');
+                reportsTabBtn.classList.add('border-transparent', 'text-gray-500');
+                reportsTabBtn.classList.remove('border-blue-500', 'text-blue-600');
+               
+                dieselTab.classList.remove('hidden');
+                expenseTab.classList.add('hidden');
+                reportsTab.classList.add('hidden');
+            });
+
+            expenseTabBtn.addEventListener('click', () => {
+                expenseTabBtn.classList.add('border-blue-500', 'text-blue-600');
+                expenseTabBtn.classList.remove('border-transparent', 'text-gray-500');
+                dieselTabBtn.classList.add('border-transparent', 'text-gray-500');
+                dieselTabBtn.classList.remove('border-blue-500', 'text-blue-600');
+                reportsTabBtn.classList.add('border-transparent', 'text-gray-500');
+                reportsTabBtn.classList.remove('border-blue-500', 'text-blue-600');
+               
+                expenseTab.classList.remove('hidden');
+                dieselTab.classList.add('hidden');
+                reportsTab.classList.add('hidden');
+            });
+
+            reportsTabBtn.addEventListener('click', () => {
+                reportsTabBtn.classList.add('border-blue-500', 'text-blue-600');
+                reportsTabBtn.classList.remove('border-transparent', 'text-gray-500');
+                dieselTabBtn.classList.add('border-transparent', 'text-gray-500');
+                dieselTabBtn.classList.remove('border-blue-500', 'text-blue-600');
+                expenseTabBtn.classList.add('border-transparent', 'text-gray-500');
+                expenseTabBtn.classList.remove('border-blue-500', 'text-blue-600');
+               
+                reportsTab.classList.remove('hidden');
+                dieselTab.classList.add('hidden');
+                expenseTab.classList.add('hidden');
+                loadReports();
+            });
+
+            // Modal buttons
+            document.getElementById('cancelDieselBtn').addEventListener('click', () => {
+                dieselModal.classList.add('hidden');
+                document.getElementById('dieselForm').reset();
+            });
+
+            document.getElementById('dieselForm').addEventListener('submit', handleDieselSubmit);
+
+            document.getElementById('cancelExpenseBtn').addEventListener('click', () => {
+                expenseModal.classList.add('hidden');
+                document.getElementById('expenseForm').reset();
+            });
+
+            document.getElementById('expenseForm').addEventListener('submit', handleExpenseSubmit);
+
+            // Confirmation modal
+            document.getElementById('confirmCancel').addEventListener('click', () => {
+                confirmModal.classList.add('hidden');
+            });
+
+            document.getElementById('confirmDelete').addEventListener('click', () => {
+                const recordId = confirmModal.dataset.recordId;
+                const recordType = confirmModal.dataset.recordType;
+               
+                if (recordType === 'diesel') {
+                    deleteDieselRecord(recordId);
+                } else if (recordType === 'expense') {
+                    deleteExpenseRecord(recordId);
+                }
+               
+                confirmModal.classList.add('hidden');
+            });
+
+            // Search buttons
+            document.getElementById('searchDieselBtn').addEventListener('click', () => {
+                loadDieselRecords();
+            });
+
+            document.getElementById('searchExpenseBtn').addEventListener('click', () => {
+                loadExpenseRecords();
+            });
+        }
+
+        // Handle login
+        function handleLogin(e) {
+            e.preventDefault();
+           
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+           
+            const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+            const user = users.find(user => user.email === email && user.password === password);
+           
+            if (user) {
+                localStorage.setItem(STORAGE_KEYS.CURRENT_USER, email);
+                showSuccess('Login successful');
+                setTimeout(() => {
+                    loginPage.classList.add('hidden');
+                    dashboardPage.classList.remove('hidden');
+                    loadDashboard();
+                }, 1000);
+            } else {
+                alert('Invalid email or password');
+            }
+        }
+
+        // Handle logout
+        function handleLogout() {
+            localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+            loginPage.classList.remove('hidden');
+            dashboardPage.classList.add('hidden');
+            document.getElementById('loginForm').reset();
+        }
+
+        // Load dashboard data
+        function loadDashboard() {
+            const currentUser = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+            if (!currentUser) return;
+
+            loadDieselRecords();
+            loadExpenseRecords();
+            updateSummaryStats();
+        }
+
+        // Load diesel records
+        function loadDieselRecords() {
+            const currentUser = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+            const monthFilter = document.getElementById('dieselMonthFilter').value;
+            const yearFilter = document.getElementById('dieselYearFilter').value;
+           
+            const records = JSON.parse(localStorage.getItem(STORAGE_KEYS.DIESEL_RECORDS) || '[]')
+                .filter(record => record.userId === currentUser)
+                .filter(record => {
+                    if (monthFilter === 'all') return true;
+                   
+                    const recordDate = new Date(record.date);
+                    return recordDate.getMonth() + 1 === parseInt(monthFilter) && recordDate.getFullYear() === parseInt(yearFilter);
+                })
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+           
+            dieselTableBody.innerHTML = '';
+           
+            if (records.length === 0) {
+                dieselEmptyState.classList.remove('hidden');
+            } else {
+                dieselEmptyState.classList.add('hidden');
+               
+                records.forEach(record => {
+                    const row = document.createElement('tr');
+                    const totalAmount = (record.quantity * record.pricePerLitre).toFixed(2);
+                   
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${formatDate(record.date)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${record.vehicleName}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${record.quantity} L</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">₹${record.pricePerLitre.toFixed(2)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">₹${totalAmount}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500">${record.remarks || '-'}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <button data-record-id="${record.id}" data-record-type="diesel" class="text-blue-600 hover:text-blue-900 mr-3 edit-btn">Edit</button>
+                            <button data-record-id="${record.id}" data-record-type="diesel" class="text-red-600 hover:text-red-900 delete-btn">Delete</button>
+                        </td>
+                    `;
+                   
+                    dieselTableBody.appendChild(row);
+                });
+               
+                // Add event listeners to edit/delete buttons
+                document.querySelectorAll('.edit-btn').forEach(btn => {
+                    btn.addEventListener('click', handleEdit);
+                });
+               
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', handleDelete);
+                });
+            }
+        }
+
+        // Load expense records
+        function loadExpenseRecords() {
+            const currentUser = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+            const monthFilter = document.getElementById('expenseMonthFilter').value;
+            const yearFilter = document.getElementById('expenseYearFilter').value;
+           
+            const records = JSON.parse(localStorage.getItem(STORAGE_KEYS.EXPENSE_RECORDS) || '[]')
+                .filter(record => record.userId === currentUser)
+                .filter(record => {
+                    if (monthFilter === 'all') return true;
+                   
+                    const recordDate = new Date(record.date);
+                    return recordDate.getMonth() + 1 === parseInt(monthFilter) && recordDate.getFullYear() === parseInt(yearFilter);
+                })
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+           
+            expenseTableBody.innerHTML = '';
+           
+            if (records.length === 0) {
+                expenseEmptyState.classList.remove('hidden');
+            } else {
+                expenseEmptyState.classList.add('hidden');
+               
+                records.forEach(record => {
+                    const row = document.createElement('tr');
+                   
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${formatDate(record.date)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${record.particulars}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">₹${record.amount.toFixed(2)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${record.paymentType}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <button data-record-id="${record.id}" data-record-type="expense" class="text-blue-600 hover:text-blue-900 mr-3 edit-btn">Edit</button>
+                            <button data-record-id="${record.id}" data-record-type="expense" class="text-red-600 hover:text-red-900 delete-btn">Delete</button>
+                        </td>
+                    `;
+                   
+                    expenseTableBody.appendChild(row);
+                });
+               
+                // Add event listeners to edit/delete buttons
+                document.querySelectorAll('.edit-btn').forEach(btn => {
+                    btn.addEventListener('click', handleEdit);
+                });
+               
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', handleDelete);
+                });
+            }
+        }
+
+        // Update summary statistics
+        function updateSummaryStats() {
+            const currentUser = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+            const currentDate = new Date();
+            const currentMonth = currentDate.getMonth() + 1;
+            const currentYear = currentDate.getFullYear();
+           
+            // Diesel stats
+            const dieselRecords = JSON.parse(localStorage.getItem(STORAGE_KEYS.DIESEL_RECORDS) || '[]')
+                .filter(record => record.userId === currentUser)
+                .filter(record => {
+                    const recordDate = new Date(record.date);
+                    return recordDate.getMonth() + 1 === currentMonth && recordDate.getFullYear() === currentYear;
+                });
+           
+            const totalLitersValue = dieselRecords.reduce((sum, record) => sum + record.quantity, 0);
+            const totalDieselAmountValue = dieselRecords.reduce((sum, record) => sum + (record.quantity * record.pricePerLitre), 0);
+           
+            totalLiters.textContent = `${totalLitersValue.toFixed(2)} L`;
+            totalDieselAmount.textContent = `₹${totalDieselAmountValue.toFixed(2)}`;
+           
+            // Expense stats
+            const expenseRecords = JSON.parse(localStorage.getItem(STORAGE_KEYS.EXPENSE_RECORDS) || '[]')
+                .filter(record => record.userId === currentUser)
+                .filter(record => {
+                    const recordDate = new Date(record.date);
+                    return recordDate.getMonth() + 1 === currentMonth && recordDate.getFullYear() === currentYear;
+                });
+           
+            const totalExpensesValue = expenseRecords.reduce((sum, record) => sum + record.amount, 0);
+            totalExpenses.textContent = `₹${totalExpensesValue.toFixed(2)}`;
+        }
+
+        // Handle diesel form submission
+        function handleDieselSubmit(e) {
+            e.preventDefault();
+           
+            const currentUser = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+            const id = Date.now().toString();
+            const date = document.getElementById('dieselDate').value;
+            const vehicleName = document.getElementById('vehicleName').value.trim();
+            const quantity = parseFloat(document.getElementById('dieselQuantity').value);
+            const pricePerLitre = parseFloat(document.getElementById('pricePerLitre').value);
+            const remarks = document.getElementById('dieselRemarks').value.trim();
+           
+            const dieselRecords = JSON.parse(localStorage.getItem(STORAGE_KEYS.DIESEL_RECORDS) || '[]');
+           
+            dieselRecords.push({
+                id,
+                userId: currentUser,
+                date,
+                vehicleName,
+                quantity,
+                pricePerLitre,
+                remarks
+            });
+           
+            localStorage.setItem(STORAGE_KEYS.DIESEL_RECORDS, JSON.stringify(dieselRecords));
+           
+            dieselModal.classList.add('hidden');
+            document.getElementById('dieselForm').reset();
+           
+            showSuccess('Diesel record added successfully');
+            loadDashboard();
+        }
+
+        // Handle expense form submission
+        function handleExpenseSubmit(e) {
+            e.preventDefault();
+           
+            const currentUser = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+            const id = Date.now().toString();
+            const date = document.getElementById('expenseDate').value;
+            const particulars = document.getElementById('expenseParticulars').value.trim();
+            const amount = parseFloat(document.getElementById('expenseAmount').value);
+            const paymentType = document.getElementById('paymentType').value;
+           
+            const expenseRecords = JSON.parse(localStorage.getItem(STORAGE_KEYS.EXPENSE_RECORDS) || '[]');
+           
+            expenseRecords.push({
+                id,
+                userId: currentUser,
+                date,
+                particulars,
+                amount,
+                paymentType
+            });
+           
+            localStorage.setItem(STORAGE_KEYS.EXPENSE_RECORDS, JSON.stringify(expenseRecords));
+           
+            expenseModal.classList.add('hidden');
+            document.getElementById('expenseForm').reset();
+           
+            showSuccess('Expense record added successfully');
+            loadDashboard();
+        }
+
+        // Handle edit
+        function handleEdit(e) {
+            const recordId = e.target.dataset.recordId;
+            const recordType = e.target.dataset.recordType;
+           
+            if (recordType === 'diesel') {
+                const dieselRecords = JSON.parse(localStorage.getItem(STORAGE_KEYS.DIESEL_RECORDS) || '[]');
+                const record = dieselRecords.find(r => r.id === recordId);
+               
+                if (record) {
+                    document.getElementById('dieselDate').value = record.date;
+                    document.getElementById('vehicleName').value = record.vehicleName;
+                    document.getElementById('dieselQuantity').value = record.quantity;
+                    document.getElementById('pricePerLitre').value = record.pricePerLitre;
+                    document.getElementById('dieselRemarks').value = record.remarks || '';
+                   
+                    // Change form to update mode
+                    const form = document.getElementById('dieselForm');
+                    form.dataset.editMode = 'true';
+                    form.dataset.recordId = recordId;
+                   
+                    dieselModal.classList.remove('hidden');
+                }
+            } else if (recordType === 'expense') {
+                const expenseRecords = JSON.parse(localStorage.getItem(STORAGE_KEYS.EXPENSE_RECORDS) || '[]');
+                const record = expenseRecords.find(r => r.id === recordId);
+               
+                if (record) {
+                    document.getElementById('expenseDate').value = record.date;
+                    document.getElementById('expenseParticulars').value = record.particulars;
+                    document.getElementById('expenseAmount').value = record.amount;
+                    document.getElementById('paymentType').value = record.paymentType;
+                   
+                    // Change form to update mode
+                    const form = document.getElementById('expenseForm');
+                    form.dataset.editMode = 'true';
+                    form.dataset.recordId = recordId;
+                   
+                    expenseModal.classList.remove('hidden');
+                }
+            }
+        }
+
+        // Handle delete
+        function handleDelete(e) {
+            const recordId = e.target.dataset.recordId;
+            const recordType = e.target.dataset.recordType;
+           
+            let recordDetails = '';
+           
+            if (recordType === 'diesel') {
+                const dieselRecords = JSON.parse(localStorage.getItem(STORAGE_KEYS.DIESEL_RECORDS) || '[]');
+                const record = dieselRecords.find(r => r.id === recordId);
+               
+                if (record) {
+                    recordDetails = `${record.vehicleName} - ${record.quantity}L on ${formatDate(record.date)}`;
+                }
+            } else if (recordType === 'expense') {
+                const expenseRecords = JSON.parse(localStorage.getItem(STORAGE_KEYS.EXPENSE_RECORDS) || '[]');
+                const record = expenseRecords.find(r => r.id === recordId);
+               
+                if (record) {
+                    recordDetails = `${record.particulars} - ₹${record.amount.toFixed(2)} on ${formatDate(record.date)}`;
+                }
+            }
+           
+            document.getElementById('confirmMessage').textContent = `Delete ${recordType} record?`;
+            document.getElementById('confirmDetails').textContent = recordDetails;
+            confirmModal.dataset.recordId = recordId;
+            confirmModal.dataset.recordType = recordType;
+            confirmModal.classList.remove('hidden');
+        }
+
+        // Delete diesel record
+        function deleteDieselRecord(recordId) {
+            const dieselRecords = JSON.parse(localStorage.getItem(STORAGE_KEYS.DIESEL_RECORDS) || '[]');
+            const updatedRecords = dieselRecords.filter(record => record.id !== recordId);
+           
+            localStorage.setItem(STORAGE_KEYS.DIESEL_RECORDS, JSON.stringify(updatedRecords));
+           
+            showSuccess('Diesel record deleted successfully');
+            loadDashboard();
+        }
+
+        // Delete expense record
+        function deleteExpenseRecord(recordId) {
+            const expenseRecords = JSON.parse(localStorage.getItem(STORAGE_KEYS.EXPENSE_RECORDS) || '[]');
+            const updatedRecords = expenseRecords.filter(record => record.id !== recordId);
+           
+            localStorage.setItem(STORAGE_KEYS.EXPENSE_RECORDS, JSON.stringify(updatedRecords));
+           
+            showSuccess('Expense record deleted successfully');
+            loadDashboard();
+        }
+
+        // Load reports
+        function loadReports() {
+            const currentUser = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+            const currentDate = new Date();
+            const currentYear = currentDate.getFullYear();
+           
+            // Diesel chart data
+            const dieselRecords = JSON.parse(localStorage.getItem(STORAGE_KEYS.DIESEL_RECORDS) || '[]')
+                .filter(record => record.userId === currentUser && new Date(record.date).getFullYear() === currentYear);
+           
+            const monthlyDiesel = Array(12).fill(0);
+            dieselRecords.forEach(record => {
+                const month = new Date(record.date).getMonth();
+                monthlyDiesel[month] += record.quantity;
+            });
+           
+            // Expense chart data
+            const expenseRecords = JSON.parse(localStorage.getItem(STORAGE_KEYS.EXPENSE_RECORDS) || '[]')
+                .filter(record => record.userId === currentUser);
+           
+            const expenseCategories = {};
+            expenseRecords.forEach(record => {
+                if (!expenseCategories[record.particulars]) {
+                    expenseCategories[record.particulars] = 0;
+                }
+                expenseCategories[record.particulars] += record.amount;
+            });
+           
+            const expenseLabels = Object.keys(expenseCategories);
+            const expenseData = Object.values(expenseCategories);
+           
+            // Initialize charts
+            const dieselChartCtx = document.getElementById('dieselChart').getContext('2d');
+            if (window.dieselChart) {
+                window.dieselChart.destroy();
+            }
+            window.dieselChart = new Chart(dieselChartCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Diesel Consumption (L)',
+                        data: monthlyDiesel,
+                        backgroundColor: '#3b82f6',
+                        borderColor: '#1d4ed8',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Liters'
+                            }
+                        }
+                    }
+                }
+            });
+           
+            const expenseChartCtx = document.getElementById('expenseChart').getContext('2d');
+            if (window.expenseChart) {
+                window.expenseChart.destroy();
+            }
+            window.expenseChart = new Chart(expenseChartCtx, {
+                type: 'pie',
+                data: {
+                    labels: expenseLabels,
+                    datasets: [{
+                        data: expenseData,
+                        backgroundColor: [
+                            '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
+                            '#ec4899', '#14b8a6', '#f97316', '#64748b', '#84cc16'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Show success notification
+        function showSuccess(message) {
+            document.getElementById('successMessage').textContent = message;
+            successNotification.classList.remove('hidden');
+           
+            setTimeout(() => {
+                successNotification.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Format date for display (YYYY-MM-DD to DD/MM/YYYY)
+        function formatDate(dateString) {
+            const [year, month, day] = dateString.split('-');
+            return `${day}/${month}/${year}`;
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
